@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "GPay Web"
+version = "1.0.0"
+id = "artifacts/gpay-web"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22612
+
+[services.development]
+run = "pnpm --filter @workspace/gpay-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/gpay-web", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/gpay-web/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22612"
+BASE_PATH = "/"
