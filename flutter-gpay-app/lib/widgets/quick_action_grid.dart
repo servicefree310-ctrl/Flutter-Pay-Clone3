@@ -5,6 +5,8 @@ import '../screens/bills/bills_screen.dart';
 import '../screens/scan_pay/scan_pay_screen.dart';
 import '../screens/request_money/request_money_screen.dart';
 import '../screens/offers/offers_screen.dart';
+import '../screens/transfer/bank_transfer_screen.dart';
+import '../screens/services/more_services_screen.dart';
 
 class QuickActionGrid extends StatelessWidget {
   const QuickActionGrid({super.key});
@@ -23,11 +25,11 @@ class QuickActionGrid extends StatelessWidget {
       _Action('Request\nMoney', Icons.call_received_rounded, const Color(0xFF9C27B0),
           const Color(0xFFF3E5F5), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RequestMoneyScreen()))),
       _Action('Bank\nTransfer', Icons.account_balance_rounded, const Color(0xFF00ACC1),
-          const Color(0xFFE0F7FA), () {}),
+          const Color(0xFFE0F7FA), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BankTransferScreen()))),
       _Action('Offers &\nRewards', Icons.card_giftcard_rounded, const Color(0xFF43A047),
           const Color(0xFFE8F5E9), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OffersScreen()))),
       _Action('More\nServices', Icons.grid_view_rounded, const Color(0xFF5F6368),
-          const Color(0xFFF1F3F4), () {}),
+          const Color(0xFFF1F3F4), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MoreServicesScreen()))),
     ];
 
     return Padding(

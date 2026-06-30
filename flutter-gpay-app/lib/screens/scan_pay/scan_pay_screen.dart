@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../send_money/payment_screen.dart';
+import '../transactions/all_transactions_screen.dart';
 import 'generate_qr_screen.dart';
 
 class ScanPayScreen extends StatefulWidget {
@@ -107,6 +108,11 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
             'Align QR code within the frame',
             style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 15),
           ),
+          const SizedBox(height: 8),
+          Text(
+            'Works with all UPI apps',
+            style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12),
+          ),
         ],
       ),
     );
@@ -137,16 +143,31 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
-        padding: const EdgeInsets.all(32),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        padding: const EdgeInsets.fromLTRB(32, 20, 32, 40),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Colors.black.withOpacity(0.8)],
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _buildBottomAction(Icons.photo_library_rounded, 'Gallery', () {}),
-            _buildBottomAction(Icons.qr_code_rounded, 'My QR', () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const GenerateQrScreen()));
-            }),
-            _buildBottomAction(Icons.history_rounded, 'History', () {}),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildBottomAction(Icons.photo_library_rounded, 'Gallery', () => _pickFromGallery()),
+                _buildBottomAction(Icons.qr_code_rounded, 'My QR', () {
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const GenerateQrScreen()));
+                }),
+                _buildBottomAction(Icons.history_rounded, 'History', () {
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const AllTransactionsScreen()));
+                }),
+              ],
+            ),
           ],
         ),
       ),
@@ -172,6 +193,16 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
           const SizedBox(height: 8),
           Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
         ],
+      ),
+    );
+  }
+
+  void _pickFromGallery() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Gallery QR scan — tap a QR code image to scan'),
+        backgroundColor: Color(0xFF1A73E8),
+        duration: Duration(seconds: 2),
       ),
     );
   }

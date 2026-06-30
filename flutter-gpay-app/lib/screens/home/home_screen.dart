@@ -11,6 +11,8 @@ import '../scan_pay/scan_pay_screen.dart';
 import '../transactions/all_transactions_screen.dart';
 import '../profile/profile_screen.dart';
 import '../history/spending_analytics_screen.dart';
+import '../notifications/notifications_screen.dart';
+import '../offers/offers_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,7 +23,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
-  bool _balanceVisible = true;
 
   final List<Widget> _pages = [
     const _HomePage(),
@@ -99,10 +100,22 @@ class _HomePage extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 200,
+            expandedHeight: 220,
             floating: false,
             pinned: true,
             backgroundColor: const Color(0xFF1A73E8),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+              ),
+              IconButton(
+                icon: const Icon(Icons.local_offer_outlined, color: Colors.white),
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const OffersScreen())),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: const BoxDecoration(
@@ -114,7 +127,7 @@ class _HomePage extends StatelessWidget {
                 ),
                 child: SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -142,17 +155,20 @@ class _HomePage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            CircleAvatar(
-                              radius: 24,
-                              backgroundColor: Colors.white.withOpacity(0.2),
-                              child: Text(
-                                user?.name.isNotEmpty == true
-                                    ? user!.name[0].toUpperCase()
-                                    : 'U',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
+                            GestureDetector(
+                              onTap: () {},
+                              child: CircleAvatar(
+                                radius: 24,
+                                backgroundColor: Colors.white.withOpacity(0.2),
+                                child: Text(
+                                  user?.name.isNotEmpty == true
+                                      ? user!.name[0].toUpperCase()
+                                      : 'U',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
@@ -187,6 +203,8 @@ class _HomePage extends StatelessWidget {
                     _buildPeopleSection(context, payments),
                     const SizedBox(height: 24),
                     _buildRecentTransactions(context, payments),
+                    const SizedBox(height: 24),
+                    _buildPromoBanner(context),
                     const SizedBox(height: 100),
                   ],
                 ),
@@ -209,11 +227,7 @@ class _HomePage extends StatelessWidget {
             children: [
               const Text(
                 'People',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF202124),
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF202124)),
               ),
               TextButton(
                 onPressed: () => Navigator.push(context,
@@ -231,9 +245,7 @@ class _HomePage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: payments.recentContacts.length + 1,
             itemBuilder: (context, index) {
-              if (index == 0) {
-                return _buildAddContact(context);
-              }
+              if (index == 0) return _buildAddContact(context);
               final contact = payments.recentContacts[index - 1];
               return _buildContactItem(context, contact);
             },
@@ -261,12 +273,10 @@ class _HomePage extends StatelessWidget {
                 border: Border.all(
                     color: const Color(0xFF1A73E8).withOpacity(0.3), width: 1.5),
               ),
-              child: const Icon(Icons.add_rounded,
-                  color: Color(0xFF1A73E8), size: 24),
+              child: const Icon(Icons.add_rounded, color: Color(0xFF1A73E8), size: 24),
             ),
             const SizedBox(height: 6),
-            const Text('New',
-                style: TextStyle(fontSize: 12, color: Color(0xFF5F6368))),
+            const Text('New', style: TextStyle(fontSize: 12, color: Color(0xFF5F6368))),
           ],
         ),
       ),
@@ -284,9 +294,7 @@ class _HomePage extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => SendMoneyScreen(prefilledContact: contact),
-        ),
+        MaterialPageRoute(builder: (_) => SendMoneyScreen(prefilledContact: contact)),
       ),
       child: Container(
         width: 64,
@@ -298,8 +306,7 @@ class _HomePage extends StatelessWidget {
               backgroundColor: color.withOpacity(0.15),
               child: Text(
                 contact.initials,
-                style: TextStyle(
-                    color: color, fontWeight: FontWeight.w700, fontSize: 16),
+                style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ),
             const SizedBox(height: 6),
@@ -326,14 +333,11 @@ class _HomePage extends StatelessWidget {
             children: [
               const Text(
                 'Recent Transactions',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF202124),
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF202124)),
               ),
               TextButton(
-                onPressed: () {},
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const AllTransactionsScreen())),
                 child: const Text('View all'),
               ),
             ],
@@ -346,25 +350,86 @@ class _HomePage extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
+              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
             ],
           ),
-          child: Column(
-            children: payments.recentTransactions
-                .asMap()
-                .entries
-                .map((e) => TransactionTile(
-                      transaction: e.value,
-                      isLast: e.key == payments.recentTransactions.length - 1,
-                    ))
-                .toList(),
-          ),
+          child: payments.recentTransactions.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        Icon(Icons.receipt_long_outlined, size: 48, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        const Text('No transactions yet',
+                            style: TextStyle(color: Color(0xFF9AA0A6), fontSize: 15)),
+                      ],
+                    ),
+                  ),
+                )
+              : Column(
+                  children: payments.recentTransactions
+                      .asMap()
+                      .entries
+                      .map((e) => TransactionTile(
+                            transaction: e.value,
+                            isLast: e.key == payments.recentTransactions.length - 1,
+                          ))
+                      .toList(),
+                ),
         ),
       ],
+    );
+  }
+
+  Widget _buildPromoBanner(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OffersScreen())),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFFBBC04), Color(0xFFF57C00)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.25),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text('🔥 HOT DEAL',
+                        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('Win up to ₹10,000!',
+                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                  const Text('Pay any bill & win big rewards',
+                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              ),
+            ),
+            Container(
+              width: 56, height: 56,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Center(child: Text('🎁', style: TextStyle(fontSize: 28))),
+            ),
+          ],
+        ),
+      ).animate().fadeIn(delay: 400.ms, duration: 400.ms),
     );
   }
 

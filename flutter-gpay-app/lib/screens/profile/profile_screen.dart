@@ -5,7 +5,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../auth/login_screen.dart';
+import '../notifications/notifications_screen.dart';
+import '../transactions/all_transactions_screen.dart';
+import '../offers/offers_screen.dart';
+import '../reminders/payment_reminders_screen.dart';
 import 'bank_accounts_screen.dart';
+import 'personal_info_screen.dart';
+import 'privacy_security_screen.dart';
+import '../support/help_support_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -23,6 +30,11 @@ class ProfileScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+          ),
+          IconButton(
             icon: const Icon(Icons.settings_rounded),
             onPressed: () => _showSettings(context, theme, auth),
           ),
@@ -34,6 +46,7 @@ class ProfileScreen extends StatelessWidget {
             _buildProfileHeader(context, user).animate().fadeIn(duration: 400.ms),
             const SizedBox(height: 16),
             _buildMenuSection(context, auth, theme),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -71,15 +84,19 @@ class ProfileScreen extends StatelessWidget {
               Positioned(
                 bottom: 0,
                 right: 0,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: color, width: 2),
+                child: GestureDetector(
+                  onTap: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const PersonalInfoScreen())),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: color, width: 2),
+                    ),
+                    child: Icon(Icons.camera_alt_rounded, size: 16, color: color),
                   ),
-                  child: Icon(Icons.camera_alt_rounded, size: 16, color: color),
                 ),
               ),
             ],
@@ -116,40 +133,82 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _statPill(Icons.arrow_upward_rounded, 'Sent', '₹9,749', Colors.red.shade200),
+              Container(width: 1, height: 32, color: Colors.white24),
+              _statPill(Icons.arrow_downward_rounded, 'Received', '₹2,075', Colors.green.shade200),
+              Container(width: 1, height: 32, color: Colors.white24),
+              _statPill(Icons.receipt_long_rounded, 'Txns', '12', Colors.blue.shade200),
+            ],
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _statPill(IconData icon, String label, String value, Color iconColor) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: iconColor, size: 14),
+            const SizedBox(width: 4),
+            Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+          ],
+        ),
+        Text(label, style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 11)),
+      ],
     );
   }
 
   Widget _buildMenuSection(BuildContext context, AuthProvider auth, ThemeProvider theme) {
     final sections = [
       _MenuSection('Account', [
-        _MenuItem(Icons.account_circle_rounded, 'Personal Information', const Color(0xFF1A73E8), () {}),
+        _MenuItem(Icons.account_circle_rounded, 'Personal Information', const Color(0xFF1A73E8), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const PersonalInfoScreen()));
+        }),
         _MenuItem(Icons.account_balance_rounded, 'Bank Accounts & UPI', const Color(0xFF34A853), () {
           Navigator.push(context, MaterialPageRoute(builder: (_) => const BankAccountsScreen()));
         }),
-        _MenuItem(Icons.security_rounded, 'Privacy & Security', const Color(0xFF9C27B0), () {}),
-        _MenuItem(Icons.fingerprint_rounded, 'Biometric Login', const Color(0xFF00ACC1), () => _toggleBiometric(context, auth)),
+        _MenuItem(Icons.security_rounded, 'Privacy & Security', const Color(0xFF9C27B0), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacySecurityScreen()));
+        }),
+        _MenuItem(Icons.fingerprint_rounded, 'Biometric Login', const Color(0xFF00ACC1),
+            () => _toggleBiometric(context, auth)),
       ]),
       _MenuSection('Payments', [
-        _MenuItem(Icons.history_rounded, 'Transaction History', const Color(0xFFF57C00), () {}),
-        _MenuItem(Icons.card_giftcard_rounded, 'Offers & Rewards', const Color(0xFFE91E63), () {}),
-        _MenuItem(Icons.notifications_rounded, 'Payment Reminders', const Color(0xFFFBBC04), () {}),
+        _MenuItem(Icons.history_rounded, 'Transaction History', const Color(0xFFF57C00), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const AllTransactionsScreen()));
+        }),
+        _MenuItem(Icons.card_giftcard_rounded, 'Offers & Rewards', const Color(0xFFE91E63), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const OffersScreen()));
+        }),
+        _MenuItem(Icons.notifications_rounded, 'Payment Reminders', const Color(0xFFFBBC04), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentRemindersScreen()));
+        }),
+        _MenuItem(Icons.notifications_outlined, 'Notifications', const Color(0xFF5C6BC0), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+        }),
       ]),
       _MenuSection('More', [
         _MenuItem(Icons.dark_mode_rounded, 'Dark Mode', const Color(0xFF5C6BC0), () => theme.toggleTheme()),
-        _MenuItem(Icons.help_outline_rounded, 'Help & Support', const Color(0xFF00897B), () {}),
+        _MenuItem(Icons.help_outline_rounded, 'Help & Support', const Color(0xFF00897B), () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpSupportScreen()));
+        }),
         _MenuItem(Icons.info_outline_rounded, 'About GPay', const Color(0xFF5F6368), () => _showAbout(context)),
         _MenuItem(Icons.logout_rounded, 'Logout', const Color(0xFFEA4335), () => _logout(context, auth)),
       ]),
     ];
 
     return Column(
-      children: sections.map((s) => _buildMenuSectionWidget(s)).toList(),
+      children: sections.map((s) => _buildMenuSectionWidget(context, s)).toList(),
     );
   }
 
-  Widget _buildMenuSectionWidget(_MenuSection section) {
+  Widget _buildMenuSectionWidget(BuildContext context, _MenuSection section) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -282,6 +341,24 @@ class ProfileScreen extends StatelessWidget {
                 onSelectionChanged: (modes) => theme.setTheme(modes.first),
               ),
             ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.language_rounded),
+              title: const Text('Language'),
+              trailing: const Text('English', style: TextStyle(color: Color(0xFF9AA0A6))),
+              onTap: () {},
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.notifications_rounded),
+              title: const Text('Notifications'),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA0A6)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+              },
+            ),
           ],
         ),
       ),
@@ -292,7 +369,7 @@ class ProfileScreen extends StatelessWidget {
     showAboutDialog(
       context: context,
       applicationName: 'GPay Clone',
-      applicationVersion: '1.0.0',
+      applicationVersion: '2.0.0',
       applicationIcon: Container(
         width: 60, height: 60,
         decoration: BoxDecoration(
@@ -303,6 +380,8 @@ class ProfileScreen extends StatelessWidget {
       ),
       children: [
         const Text('A full-featured Google Pay-like payment app built with Flutter.'),
+        const SizedBox(height: 8),
+        const Text('Features: UPI payments, bill pay, recharge, QR scan, analytics & more.'),
       ],
     );
   }
